@@ -92,7 +92,7 @@ export default function Navbar() {
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-2">
               <Link to="/" className={navLinkClass("/")}>
-                HOME
+                HOMES
               </Link>
               <Link to="/about" className={navLinkClass("/about")}>
                 ABOUT US
