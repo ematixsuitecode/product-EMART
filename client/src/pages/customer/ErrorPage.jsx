@@ -29,7 +29,6 @@ export default function ErrorPage() {
                         Return Home
                     </Link>
                     <button
-                        onClick={() => window.location.reload()}
                         className="inline-flex items-center justify-center w-full px-5 py-3 text-base font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 border border-transparent rounded-md hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out transform hover:-translate-y-1 hover:scale-105"
                     >
                         <RefreshCw className="w-5 h-5 mr-2" />

@@ -1,43 +1,160 @@
+import cloudinary from "../config/cloudinary.js";
 import Product from "../models/productModel.js"; // Adjust the path as necessary
 import slugify from "slugify";
 
 // Create a new product
+// export const createProduct = async (req, res) => {
+//   try {
+//     const {
+//       name,
+//       description,
+//       brand,
+//       category,
+//       price,
+//       stock,
+//       tags,
+//       weight,
+//       SKU,
+//     } = req.body;
+
+//      if (!req.files || req.files.length === 0) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Please upload at least 1 image",
+//       });
+//     }
+
+//     // Upload each file to Cloudinary
+//     const imageUrls = await Promise.all(
+//       req.files.map(async (file) => {
+//         const uploadedImage = await cloudinary.uploader.upload_stream({
+//           folder: "e-mart/products",
+//           resource_type: "image"
+//         });
+
+//         return new Promise((resolve, reject) => {
+//           const uploadStream = cloudinary.uploader.upload_stream(
+//             (error, result) => {
+//               if (error) reject(error);
+//               else resolve(result.secure_url);
+//             }
+//           );
+//           uploadStream.end(file.buffer);
+//         });
+//       })
+//     );
+
+
+//     const slug = slugify(name, { lower: true });
+
+
+//     const product = await Product.create({
+//       name,
+//       description,
+//       brand,
+//       category,
+//       price,
+//       stock,
+//       imageUrl: imageUrls,
+//       tags,
+//       slug,
+//       weight,
+//       SKU,
+//     });
+
+//     res.status(201).json({ success: true, data: product });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// };
+
+export const generateSKU = (name, category) => {
+  const brandCode = name.substring(0, 3).toUpperCase(); 
+  const categoryCode = category.substring(0, 3).toUpperCase();
+  const randomCode = Math.floor(1000 + Math.random() * 9000); // 4-digit random number
+
+  return `${brandCode}-${categoryCode}-${randomCode}`;
+};
+
 export const createProduct = async (req, res) => {
   try {
     const {
-      productName,
-      productDescription,
+      name,
+      description,
       brand,
-      prodctCategory,
-      Productprice,
+      category,
+      price,
       stock,
-      imageUrl,
       tags,
-      weight,
-      SKU,
+      isAvailable,
     } = req.body;
 
-    const slug = slugify(productName, { lower: true });
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload at least 1 image",
+      });
+    }
+
+    const slug = slugify(name, { lower: true });
+
+    const SKU = generateSKU(name, category);
+
+    // Folder path for this specific product
+    const folderPath = `e-mart/products/${slug}`;
+
+    // Upload each file to Cloudinary
+    const uploadedImages = await Promise.all(
+      req.files.map((file) => {
+        return new Promise((resolve, reject) => {
+          const uploadStream = cloudinary.uploader.upload_stream(
+            {
+              folder: folderPath,
+              resource_type: "image",
+            },
+            (error, result) => {
+              if (error) {
+                console.log("Cloudinary Upload Error:", error);
+                reject(error);
+              } else {
+                resolve({
+                  url: result.secure_url,
+                  public_id: result.public_id,
+                });
+              }
+            }
+          );
+          uploadStream.end(file.buffer);
+        });
+      })
+    );
 
     const product = await Product.create({
-      productName,
-      productDescription,
+      name,
+      description,
       brand,
-      prodctCategory,
-      Productprice,
+      category,
+      price,
       stock,
-      imageUrl,
-      tags,
+      imageUrl: uploadedImages, // Store multiple values
+      tags: tags ? JSON.parse(tags) : [],
       slug,
-      weight,
       SKU,
+      isAvailable,
     });
 
-    res.status(201).json({ success: true, data: product });
+    res.status(201).json({
+      success: true,
+      message: "Product created successfully",
+      data: product,
+    });
+
   } catch (error) {
+    console.log("Error creating product:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 // Get all products
 export const getAllProducts = async (req, res) => {
@@ -77,27 +194,95 @@ export const updateProduct = async (req, res) => {
     const { id } = req.params;
     const updatedData = req.body;
 
-    // Handle slug update if product name changes
-    if (updatedData.productName) {
-      updatedData.slug = slugify(updatedData.productName, { lower: true });
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found" });
     }
 
-    const product = await Product.findByIdAndUpdate(id, updatedData, {
+    // Track current images
+    let currentImages = [...product.imageUrl];
+
+    // 🔹 Remove specific images if provided
+    if (updatedData.removeImages) {
+      const removeList =
+        typeof updatedData.removeImages === "string"
+          ? [updatedData.removeImages]
+          : updatedData.removeImages;
+
+      for (const publicId of removeList) {
+        await cloudinary.uploader.destroy(publicId);
+      }
+
+      currentImages = currentImages.filter(
+        (img) => !removeList.includes(img.public_id)
+      );
+    }
+
+    // 🔹 Upload new images if added
+    if (req.files && req.files.length > 0) {
+      if (currentImages.length + req.files.length > 4) {
+        return res.status(400).json({
+          success: false,
+          message: "You can upload a maximum of 4 images",
+        });
+      }
+
+      const newSlug = updatedData.name
+        ? slugify(updatedData.name, { lower: true })
+        : product.slug;
+
+      const folderPath = `e-mart/products/${newSlug}`;
+
+      const uploadedImages = await Promise.all(
+        req.files.map(
+          (file) =>
+            new Promise((resolve, reject) => {
+              const uploadStream = cloudinary.uploader.upload_stream(
+                {
+                  folder: folderPath,
+                  resource_type: "image",
+                },
+                (error, result) => {
+                  if (error) reject(error);
+                  else resolve({
+                    url: result.secure_url,
+                    public_id: result.public_id,
+                  });
+                }
+              );
+              uploadStream.end(file.buffer);
+            })
+        )
+      );
+
+      currentImages.push(...uploadedImages);
+    }
+
+    // 🔹 Update slug if name changed
+    if (updatedData.name) {
+      updatedData.slug = slugify(updatedData.name, { lower: true });
+    }
+
+    updatedData.imageUrl = currentImages;
+
+    // 🔹 Final DB Update
+    const updatedProduct = await Product.findByIdAndUpdate(id, updatedData, {
       new: true,
       runValidators: true,
     });
 
-    if (!product) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Product not found" });
-    }
-
-    res.status(200).json({ success: true, data: product });
+    res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      data: updatedProduct,
+    });
   } catch (error) {
+    console.log("Update Product Error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 // Delete a product
 export const deleteProduct = async (req, res) => {
@@ -150,7 +335,7 @@ export const addReview = async (req, res) => {
 export const getProductsByCategory = async (req, res) => {
   try {
     const { category } = req.query;
-    const products = await Product.find({ prodctCategory: category });
+    const products = await Product.find({ category: category });
     res.status(200).json({ success: true, data: products });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

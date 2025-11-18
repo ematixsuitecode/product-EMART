@@ -49,12 +49,15 @@ export const userRegister = async (req, res) => {
 
 export const userLogin = async (req, res) => {
   try {
+    console.log(req.body);
     const user = await userModel.findOne({ email: req.body.email });
+    console.log(user, 'user match');
     const password = req.body.password;
 
     const isValidUser =
       user && (await comparePassword(password, user.password));
     if (!isValidUser) {
+      console.log('password is mismatch', isValidUser);
       return res.status(400).json({ msg: "Invalid Credentials" });
     }
 

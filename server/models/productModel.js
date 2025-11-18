@@ -1,22 +1,38 @@
 import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema({
-  productName: { type: String, required: true, trim: true },
-  productDescription: { type: String, required: true },
+  name: { type: String, required: true, trim: true },
+  description: { type: String, required: true },
   brand: { type: String, required: true },
-  prodctCategory: { type: String, required: true },
-  Productprice: { type: Number, required: true },
+  category: { type: String, required: true },
+  price: { type: Number, required: true },
+      discountPrice: { type: Number, default: 0 },
   stock: { type: Number, required: true, default: 0 },
-  imageUrl: {
-    type: [String],
-    validate: {
-      validator: function (v) {
-        return v.length <= 4;
+    variants: [
+      {
+        color: String,
+        size: String,
+        stock: Number,
       },
-      message: "You can upload a maximum of 4 images",
-    },
-    required: true,
-  },
+    ],
+
+  // imageUrl: {
+  //   type: [String],
+  //   validate: {
+  //     validator: function (v) {
+  //       return v.length <= 4;
+  //     },
+  //     message: "You can upload a maximum of 4 images",
+  //   },
+  //   required: true,
+  // },
+  imageUrl: [
+  {
+    url: { type: String, required: true },
+    public_id: { type: String, required: true }
+  }
+],
+
   tags: { type: [String] }, // Keywords for SEO
   ratings: { type: Number, default: 0 },
   reviews: [
@@ -31,6 +47,8 @@ const productSchema = new mongoose.Schema({
   status: { type: String, default: "in stock" },
   weight: { type: String },
   SKU: { type: String, unique: true },
+   isFeatured: { type: Boolean, default: false },
+    isAvailable: { type: Boolean, default: true },
 });
 
 export default mongoose.model("Product", productSchema);
