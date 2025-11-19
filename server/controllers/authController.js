@@ -78,6 +78,19 @@ export const userLogin = async (req, res) => {
   }
 };
 
+export const getCurrentUser = async (req, res) =>{
+  try{
+    const userId = req.user.userId;
+    const user = await userModel.findById(userId).select("-password");
+    if(!user){
+      return res.status(404).json({ msg: "User not found" });
+    }
+    return res.status(200).json({ data: user });
+  }catch(error){
+    return res.status(500).json({ msg: error.message });
+  }
+}
+
 export const adminLogin = async (req, res) => {
   try {
     const { email, password, passkey } = req.body;

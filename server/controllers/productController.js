@@ -172,8 +172,8 @@ export const getAllProducts = async (req, res) => {
 // Get a single product by ID
 export const getProductById = async (req, res) => {
   try {
-    const { id } = req.params;
-    const product = await Product.findById(id).populate(
+    // const { id } = req.params;
+    const product = await Product.findOne({slug: req.params.slug}).populate(
       "reviews.user",
       "name email"
     );
@@ -193,6 +193,29 @@ export const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
     const updatedData = req.body;
+    // ⭐ Handle Review Submission
+if (updatedData.review) {
+  const product = await Product.findById(id);
+
+  if (!product) {
+    return res.status(404).json({ success: false, message: "Product not found" });
+  }
+
+  product.reviews.push(updatedData.review);
+
+  // Recalculate average rating
+  const total = product.reviews.reduce((sum, r) => sum + r.rating, 0);
+  product.ratings = (total / product.reviews.length).toFixed(1);
+
+  await product.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "Review added successfully",
+    data: product,
+  });
+}
+
 
     const product = await Product.findById(id);
 

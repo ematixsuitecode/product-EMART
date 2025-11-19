@@ -12,6 +12,7 @@ import { Link, useLocation } from "react-router-dom";
 import Logo from "../assets/images/logo.jpg";
 import backgroundImage from "../assets/images/nutso3.png";
 import products from "../assets/images/products.png";
+import CustomFetch from "../utils/CustomFetch";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,6 +21,7 @@ export default function Navbar() {
   const [lastScrollY, setLastScrollY] = useState(0);
   const dropdownRef = useRef(null);
   const location = useLocation();
+  const [cartLength, setCartLength] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,6 +62,19 @@ export default function Navbar() {
     { title: "STUFFED DATES", href: "/products/stuffed-dates" },
     { title: "IMPORTED", href: "/products/imported" },
   ];
+
+  const fetchCart = async () =>{
+    try {
+      const res = await CustomFetch.get("/cart");
+      setCartLength(res.data.items.length || 0);
+    } catch (error) {
+      alert("Error fetching cart");
+    }
+  }
+
+  useEffect(() => {
+    fetchCart();
+  }, []);
 
   return (
     <header
@@ -180,7 +195,7 @@ export default function Navbar() {
                 <Link to="/cart">
                   <ShoppingCart className="h-6 w-6" />
                   <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    0
+                    {cartLength}
                   </span>
                 </Link>
               </button>

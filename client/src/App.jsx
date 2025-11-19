@@ -16,6 +16,8 @@ import AdminSettingsPage from './pages/admin/SettingsPage';
 import MaintenancePage from './pages/maintenance/MaintenancePage';
 import AdminCustomerPage from './pages/admin/CustomersPage';
 import ProductPage from './pages/customer/ProductsPage';
+import ProductList from './pages/customer/ProductList';
+import CartPage from './pages/customer/CartPage';
 
 // Define the router using createBrowserRouter
 const router = createBrowserRouter([
@@ -45,8 +47,16 @@ const router = createBrowserRouter([
         element: <ProductPage />,
       },
       {
+        path: 'product/:slug',
+        element: <ProductList />,
+      },
+      {
         path: 'contact-us',
         element: <ContactPage />,
+      },
+      {
+        path: 'cart',
+        element: <CartPage />,
       },
     ],
   },

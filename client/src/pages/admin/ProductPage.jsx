@@ -7,440 +7,440 @@ import CustomFetch from '../../utils/CustomFetch'
 
 // Categories
 const categories = [
-  { id: '1', name: 'Furniture' },
-  { id: '2', name: 'Electronics' },
-  { id: '3', name: 'Raw Material' },
-  { id: '4', name: 'Others' },
+    { id: '1', name: 'Furniture' },
+    { id: '2', name: 'Electronics' },
+    { id: '3', name: 'Raw Material' },
+    { id: '4', name: 'Others' },
 ]
 
 export default function AdminProductsPage() {
 
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('darkMode') === 'true';
-  });
-
-  const [collapsed, setCollapsed] = useState(false)
-  const [products, setProducts] = useState([])
-  const [searchTerm, setSearchTerm] = useState('')
-  const [isModalOpen, setIsModalOpen] = useState(false)
-
-  const [newProduct, setNewProduct] = useState({
-    name: '',
-    description: '',
-    brand:'',
-    category: '',
-    price: '',
-    stock: '',
-    imageUrl: [],
-    isAvailable: true,
-    tag:[]
-  })
-
-  useEffect(() =>{
-    fetchProducts();
-  }, [])
-
-  useEffect(() => {
-    localStorage.setItem("darkMode", darkMode);
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-  }, [darkMode]);
-
-  const toggleDarkMode = () => setDarkMode(!darkMode);
-
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-
-    if (files.length + newProduct.imageUrl.length > 4) {
-      alert("You can upload a maximum of 4 images");
-      return;
-    }
-
-    setNewProduct((prev) => ({
-      ...prev,
-      imageUrl: [...prev.imageUrl, ...files]
-    }));
-  };
-
-  const handleRemoveImage = (index) => {
-    setNewProduct((prev) => ({
-      ...prev,
-      imageUrl: prev.imageUrl.filter((_, i) => i !== index)
-    }));
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setNewProduct((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false)
-    setNewProduct({
-      name: '',
-      description: '',
-      brand:'',
-      category: '',
-      price: '',
-      stock: '',
-      imageUrl: [],
-      isAvailable: true,
-      tag:[]
+    const [darkMode, setDarkMode] = useState(() => {
+        return localStorage.getItem('darkMode') === 'true';
     });
-  };
 
-  const fetchProducts = async () =>{
-    try {
-        const prods = await CustomFetch.get('/product');
-        setProducts(prods.data.data);
-    } catch (error) {
-        alert("Error fetching products");
+    const [collapsed, setCollapsed] = useState(false)
+    const [products, setProducts] = useState([])
+    const [searchTerm, setSearchTerm] = useState('')
+    const [isModalOpen, setIsModalOpen] = useState(false)
+
+    const [newProduct, setNewProduct] = useState({
+        name: '',
+        description: '',
+        brand: '',
+        category: '',
+        price: '',
+        stock: '',
+        imageUrl: [],
+        isAvailable: true,
+        tag: []
+    })
+
+    useEffect(() => {
+        fetchProducts();
+    }, [])
+
+    useEffect(() => {
+        localStorage.setItem("darkMode", darkMode);
+        if (darkMode) document.documentElement.classList.add("dark");
+        else document.documentElement.classList.remove("dark");
+    }, [darkMode]);
+
+    const toggleDarkMode = () => setDarkMode(!darkMode);
+
+    const handleImageUpload = (e) => {
+        const files = Array.from(e.target.files);
+
+        if (files.length + newProduct.imageUrl.length > 4) {
+            alert("You can upload a maximum of 4 images");
+            return;
+        }
+
+        setNewProduct((prev) => ({
+            ...prev,
+            imageUrl: [...prev.imageUrl, ...files]
+        }));
+    };
+
+    const handleRemoveImage = (index) => {
+        setNewProduct((prev) => ({
+            ...prev,
+            imageUrl: prev.imageUrl.filter((_, i) => i !== index)
+        }));
+    };
+
+    const handleInputChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setNewProduct((prev) => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false)
+        setNewProduct({
+            name: '',
+            description: '',
+            brand: '',
+            category: '',
+            price: '',
+            stock: '',
+            imageUrl: [],
+            isAvailable: true,
+            tag: []
+        });
+    };
+
+    const fetchProducts = async () => {
+        try {
+            const prods = await CustomFetch.get('/product');
+            setProducts(prods.data.data);
+        } catch (error) {
+            alert("Error fetching products");
+        }
     }
-  }
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-    try {
-      const formData = new FormData();
-  
-      formData.append("name", newProduct.name);
-      formData.append("description", newProduct.description);
-      formData.append("brand", newProduct.brand);
-      formData.append("category", newProduct.category);
-      formData.append("price", newProduct.price);
-      formData.append("stock", newProduct.stock);
-      formData.append("isAvailable", newProduct.isAvailable);
-      formData.append("tags", JSON.stringify(newProduct.tag));
-  
-      newProduct.imageUrl.forEach((file) => {
-        formData.append("images", file);
-      });
-  
-      await CustomFetch.post("/product", formData, {
-        headers: { "Content-Type": "multipart/form-data" }
-      });
-  
-      alert("Product added successfully");
-      handleCloseModal();
-  
-    } catch (error) {
-      console.log(error);
-      alert("Error adding product");
-    }
-  };
+        try {
+            const formData = new FormData();
 
-  return (
-    <div className={`min-h-screen w-full ${darkMode ? "bg-gray-900 text-white" : "bg-blue-50 text-gray-900"}`}>
-      
-      {/* Sidebar */}
-      <AdminSidebar 
-        darkMode={darkMode} 
-        toggleDarkMode={toggleDarkMode} 
-        collapsed={collapsed} 
-        setCollapsed={setCollapsed} 
-      />
+            formData.append("name", newProduct.name);
+            formData.append("description", newProduct.description);
+            formData.append("brand", newProduct.brand);
+            formData.append("category", newProduct.category);
+            formData.append("price", newProduct.price);
+            formData.append("stock", newProduct.stock);
+            formData.append("isAvailable", newProduct.isAvailable);
+            formData.append("tags", JSON.stringify(newProduct.tag));
 
-      {/* Content */}
-      <main className={`min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
+            newProduct.imageUrl.forEach((file) => {
+                formData.append("images", file);
+            });
 
-        {/* Header */}
-        <header className={`flex h-16 items-center justify-between border-b px-6 
+            await CustomFetch.post("/product", formData, {
+                headers: { "Content-Type": "multipart/form-data" }
+            });
+
+            alert("Product added successfully");
+            handleCloseModal();
+
+        } catch (error) {
+            console.log(error);
+            alert("Error adding product");
+        }
+    };
+
+    return (
+        <div className={`min-h-screen w-full ${darkMode ? "bg-gray-900 text-white" : "bg-blue-50 text-gray-900"}`}>
+
+            {/* Sidebar */}
+            <AdminSidebar
+                darkMode={darkMode}
+                toggleDarkMode={toggleDarkMode}
+                collapsed={collapsed}
+                setCollapsed={setCollapsed}
+            />
+
+            {/* Content */}
+            <main className={`min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
+
+                {/* Header */}
+                <header className={`flex h-16 items-center justify-between border-b px-6 
           ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-blue-200"}`}>
-          
-          <h1 className={`text-xl font-semibold ${darkMode ? "text-white" : "text-blue-800"}`}>
-            Product Management
-          </h1>
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={toggleDarkMode}
-              className={`rounded-full p-2 ${darkMode ? "bg-gray-700" : "bg-blue-100"}`}
-            >
-              {darkMode ? (
-                <Sun className="h-5 w-5 text-yellow-500" />
-              ) : (
-                <Moon className="h-5 w-5 text-blue-600" />
-              )}
-            </button>
-          </div>
-        </header>
+                    <h1 className={`text-xl font-semibold ${darkMode ? "text-white" : "text-blue-800"}`}>
+                        Product Management
+                    </h1>
 
-        {/* Page Body */}
-        <div className="p-6">
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={toggleDarkMode}
+                            className={`rounded-full p-2 ${darkMode ? "bg-gray-700" : "bg-blue-100"}`}
+                        >
+                            {darkMode ? (
+                                <Sun className="h-5 w-5 text-yellow-500" />
+                            ) : (
+                                <Moon className="h-5 w-5 text-blue-600" />
+                            )}
+                        </button>
+                    </div>
+                </header>
 
-          {/* Search + Add Product */}
-          <div className="mb-6 flex justify-between items-center">
-            
-            <div className="flex items-center">
-              <Search className={`h-5 w-5 mr-2 ${darkMode ? "text-gray-400" : "text-blue-500"}`} />
-              <input
-                type="text"
-                placeholder="Search products..."
-                className={`p-2 rounded-md border 
+                {/* Page Body */}
+                <div className="p-6">
+
+                    {/* Search + Add Product */}
+                    <div className="mb-6 flex justify-between items-center">
+
+                        <div className="flex items-center">
+                            <Search className={`h-5 w-5 mr-2 ${darkMode ? "text-gray-400" : "text-blue-500"}`} />
+                            <input
+                                type="text"
+                                placeholder="Search products..."
+                                className={`p-2 rounded-md border 
                   ${darkMode ? "bg-gray-700 border-gray-600" : "bg-white border-blue-300"}
                 `}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
 
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-            >
-              <Plus className="h-5 w-5 mr-2" /> Add Product
-            </button>
-          </div>
+                        <button
+                            onClick={() => setIsModalOpen(true)}
+                            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                        >
+                            <Plus className="h-5 w-5 mr-2" /> Add Product
+                        </button>
+                    </div>
 
-          {/* Product Table Placeholder */}
-          {/* Product Table */}
-<div className={`rounded-lg shadow overflow-x-auto ${darkMode ? "bg-gray-800" : "bg-white"}`}>
-  <table className="w-full min-w-max">
-    <thead className={darkMode ? "bg-gray-700" : "bg-blue-100"}>
-      <tr>
-        <th className="p-3 text-left">Image</th>
-        <th className="p-3 text-left">Name</th>
-        <th className="p-3 text-left">Category</th>
-        <th className="p-3 text-left">Price</th>
-        <th className="p-3 text-left">Stock</th>
-        <th className="p-3 text-left">Available</th>
-      </tr>
-    </thead>
-    <tbody>
-      {products.map((prod) => (
-        <tr key={prod._id} className={darkMode ? "border-gray-700" : "border-gray-200"}>
+                    {/* Product Table Placeholder */}
+                    {/* Product Table */}
+                    <div className={`rounded-lg shadow overflow-x-auto ${darkMode ? "bg-gray-800" : "bg-white"}`}>
+                        <table className="w-full min-w-max">
+                            <thead className={darkMode ? "bg-gray-700" : "bg-blue-100"}>
+                                <tr>
+                                    <th className="p-3 text-left">Image</th>
+                                    <th className="p-3 text-left">Name</th>
+                                    <th className="p-3 text-left">Category</th>
+                                    <th className="p-3 text-left">Price</th>
+                                    <th className="p-3 text-left">Stock</th>
+                                    <th className="p-3 text-left">Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {products.map((prod) => (
+                                    <tr key={prod._id} className={darkMode ? "border-gray-700" : "border-gray-200"}>
 
-          <td className="p-3">
-            <img
-              src={prod.imageUrl?.[0]?.url || "/placeholder.png"}
-              className="w-16 h-16 rounded object-cover"
-              alt={prod.name}
-            />
-          </td>
+                                        <td className="p-3">
+                                            <img
+                                                src={prod.imageUrl?.[0]?.url || "/placeholder.png"}
+                                                className="w-16 h-16 rounded object-cover"
+                                                alt={prod.name}
+                                            />
+                                        </td>
 
-          <td className="p-3">{prod.name}</td>
-          <td className="p-3">{prod.category}</td>
-          <td className="p-3">₹{prod.price}</td>
-          <td className="p-3">{prod.stock}</td>
+                                        <td className="p-3">{prod.name}</td>
+                                        <td className="p-3">{prod.category}</td>
+                                        <td className="p-3">₹{prod.price}</td>
+                                        <td className="p-3">{prod.stock}</td>
 
-          <td className="p-3">
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold
+                                        <td className="p-3">
+                                            <span className={`px-3 py-1 rounded-full text-xs font-semibold
               ${prod.isAvailable ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}
             `}>
-              {prod.isAvailable ? "In Stock" : "Out Of Stock"}
-            </span>
-          </td>
+                                                {prod.isAvailable ? "In Stock" : "Out Of Stock"}
+                                            </span>
+                                        </td>
 
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
-        </div>
+                </div>
 
-        {/* Modal */}
-        {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
-            
-            <div className={`w-full max-w-3xl rounded-lg shadow-xl 
+                {/* Modal */}
+                {isModalOpen && (
+                    <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
+
+                        <div className={`w-full max-w-3xl rounded-lg shadow-xl 
               overflow-y-auto max-h-[90vh] relative 
               ${darkMode ? "bg-gray-800" : "bg-white"}`}>
 
-              {/* Close Button */}
-              <button
-                onClick={handleCloseModal}
-                className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
-              >
-                <X className="h-6 w-6" />
-              </button>
+                            {/* Close Button */}
+                            <button
+                                onClick={handleCloseModal}
+                                className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
+                            >
+                                <X className="h-6 w-6" />
+                            </button>
 
-              <div className="p-6">
-                <h2 className="text-2xl font-semibold text-blue-600 mb-6">
-                  Add New Product
-                </h2>
+                            <div className="p-6">
+                                <h2 className="text-2xl font-semibold text-blue-600 mb-6">
+                                    Add New Product
+                                </h2>
 
-                {/* FORM */}
-                <form onSubmit={handleSubmit} className="space-y-6">
+                                {/* FORM */}
+                                <form onSubmit={handleSubmit} className="space-y-6">
 
-                  {/* Two Column Layout */}
-                  <div className="grid grid-cols-2 gap-6">
+                                    {/* Two Column Layout */}
+                                    <div className="grid grid-cols-2 gap-6">
 
-                    {/* NAME */}
-                    <div>
-                      <label className="font-medium text-blue-700">Product Name</label>
-                      <input
-                        type="text"
-                        name="name"
-                        value={newProduct.name}
-                        onChange={handleInputChange}
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                        required
-                      />
-                    </div>
+                                        {/* NAME */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Product Name</label>
+                                            <input
+                                                type="text"
+                                                name="name"
+                                                value={newProduct.name}
+                                                onChange={handleInputChange}
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                                required
+                                            />
+                                        </div>
 
-                    {/* CATEGORY */}
-                    <div>
-                      <label className="font-medium text-blue-700">Category</label>
-                      <select
-                        name="category"
-                        value={newProduct.category}
-                        onChange={handleInputChange}
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                        required
-                      >
-                        <option value="">Select Category</option>
-                        {categories.map((cat) => (
-                          <option key={cat.id} value={cat.name}>{cat.name}</option>
-                        ))}
-                      </select>
-                    </div>
+                                        {/* CATEGORY */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Category</label>
+                                            <select
+                                                name="category"
+                                                value={newProduct.category}
+                                                onChange={handleInputChange}
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                                required
+                                            >
+                                                <option value="">Select Category</option>
+                                                {categories.map((cat) => (
+                                                    <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                                ))}
+                                            </select>
+                                        </div>
 
-                    {/* BRAND */}
-                    <div>
-                      <label className="font-medium text-blue-700">Brand</label>
-                      <input
-                        type="text"
-                        name="brand"
-                        value={newProduct.brand}
-                        onChange={handleInputChange}
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                      />
-                    </div>
+                                        {/* BRAND */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Brand</label>
+                                            <input
+                                                type="text"
+                                                name="brand"
+                                                value={newProduct.brand}
+                                                onChange={handleInputChange}
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                            />
+                                        </div>
 
-                    {/* PRICE */}
-                    <div>
-                      <label className="font-medium text-blue-700">Price (₹)</label>
-                      <input
-                        type="number"
-                        name="price"
-                        value={newProduct.price}
-                        onChange={handleInputChange}
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                        required
-                      />
-                    </div>
+                                        {/* PRICE */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Price (₹)</label>
+                                            <input
+                                                type="number"
+                                                name="price"
+                                                value={newProduct.price}
+                                                onChange={handleInputChange}
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                                required
+                                            />
+                                        </div>
 
-                    {/* STOCK */}
-                    <div>
-                      <label className="font-medium text-blue-700">Stock</label>
-                      <input
-                        type="number"
-                        name="stock"
-                        value={newProduct.stock}
-                        onChange={handleInputChange}
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                        required
-                      />
-                    </div>
+                                        {/* STOCK */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Stock</label>
+                                            <input
+                                                type="number"
+                                                name="stock"
+                                                value={newProduct.stock}
+                                                onChange={handleInputChange}
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                                required
+                                            />
+                                        </div>
 
-                    {/* TAGS */}
-                    <div>
-                      <label className="font-medium text-blue-700">Tags</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. premium,fresh,natural"
-                        value={newProduct.tag.join(",")}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            tag: e.target.value.split(","),
-                          })
-                        }
-                        className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                      />
-                    </div>
+                                        {/* TAGS */}
+                                        <div>
+                                            <label className="font-medium text-blue-700">Tags</label>
+                                            <input
+                                                type="text"
+                                                placeholder="e.g. premium,fresh,natural"
+                                                value={newProduct.tag.join(",")}
+                                                onChange={(e) =>
+                                                    setNewProduct({
+                                                        ...newProduct,
+                                                        tag: e.target.value.split(","),
+                                                    })
+                                                }
+                                                className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                            />
+                                        </div>
 
-                  </div>
+                                    </div>
 
-                  {/* DESCRIPTION */}
-                  <div>
-                    <label className="font-medium text-blue-700">Description</label>
-                    <textarea
-                      name="description"
-                      rows={3}
-                      value={newProduct.description}
-                      onChange={handleInputChange}
-                      className="w-full mt-1 p-2 border border-blue-300 rounded-md"
-                    />
-                  </div>
+                                    {/* DESCRIPTION */}
+                                    <div>
+                                        <label className="font-medium text-blue-700">Description</label>
+                                        <textarea
+                                            name="description"
+                                            rows={3}
+                                            value={newProduct.description}
+                                            onChange={handleInputChange}
+                                            className="w-full mt-1 p-2 border border-blue-300 rounded-md"
+                                        />
+                                    </div>
 
-                  {/* IMAGE UPLOAD */}
-                  <div>
-                    <label className="font-medium text-blue-700">Product Images (Max 4)</label>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="mt-2 w-full border border-blue-300 rounded-md p-2"
-                    />
+                                    {/* IMAGE UPLOAD */}
+                                    <div>
+                                        <label className="font-medium text-blue-700">Product Images (Max 4)</label>
+                                        <input
+                                            type="file"
+                                            multiple
+                                            accept="image/*"
+                                            onChange={handleImageUpload}
+                                            className="mt-2 w-full border border-blue-300 rounded-md p-2"
+                                        />
 
-                    {/* Preview */}
-                    <div className="mt-3 flex flex-wrap gap-3">
-                      {newProduct.imageUrl.map((file, idx) => (
-                        <div key={idx} className="relative">
-                          <img
-                            src={URL.createObjectURL(file)}
-                            className="w-20 h-20 rounded-md object-cover border border-blue-300"
-                            alt="preview"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveImage(idx)}
-                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
+                                        {/* Preview */}
+                                        <div className="mt-3 flex flex-wrap gap-3">
+                                            {newProduct.imageUrl.map((file, idx) => (
+                                                <div key={idx} className="relative">
+                                                    <img
+                                                        src={URL.createObjectURL(file)}
+                                                        className="w-20 h-20 rounded-md object-cover border border-blue-300"
+                                                        alt="preview"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRemoveImage(idx)}
+                                                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* AVAILABLE CHECKBOX */}
+                                    <div className="flex items-center space-x-2">
+                                        <input
+                                            type="checkbox"
+                                            name="isAvailable"
+                                            checked={newProduct.isAvailable}
+                                            onChange={handleInputChange}
+                                            className="h-4 w-4 text-blue-600"
+                                        />
+                                        <label className="text-blue-700">Available for Purchase</label>
+                                    </div>
+
+                                    {/* Buttons */}
+                                    <div className="flex justify-end gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleCloseModal}
+                                            className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
+                                        >
+                                            Cancel
+                                        </button>
+
+                                        <button
+                                            type="submit"
+                                            className="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                                        >
+                                            Add Product
+                                        </button>
+                                    </div>
+
+                                </form>
+                            </div>
+
                         </div>
-                      ))}
                     </div>
-                  </div>
+                )}
 
-                  {/* AVAILABLE CHECKBOX */}
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      name="isAvailable"
-                      checked={newProduct.isAvailable}
-                      onChange={handleInputChange}
-                      className="h-4 w-4 text-blue-600"
-                    />
-                    <label className="text-blue-700">Available for Purchase</label>
-                  </div>
+            </main>
 
-                  {/* Buttons */}
-                  <div className="flex justify-end gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCloseModal}
-                      className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-                    >
-                      Cancel
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                    >
-                      Add Product
-                    </button>
-                  </div>
-
-                </form>
-              </div>
-
-            </div>
-          </div>
-        )}
-
-      </main>
-      
-    </div>
-  );
+        </div>
+    );
 }
 
 

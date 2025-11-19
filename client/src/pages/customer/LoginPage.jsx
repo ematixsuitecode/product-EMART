@@ -1,11 +1,12 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import backgroundImage from '../../assets/images/nuts.webp';
 import { useState } from 'react';
 import CustomFetch from '../../utils/CustomFetch';
 
 export default function LoginPage() {
+    const navigation = useNavigate();
     const [form, setForm] = useState({
         email: '',
         password: '',
@@ -20,6 +21,7 @@ export default function LoginPage() {
         try {
             await CustomFetch.post('/auth/login', form);
             alert("Login Successful");
+            navigation('/');
         } catch (error) {
             console.log(error);
         }

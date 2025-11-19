@@ -24,11 +24,13 @@ import authRouter from "./routes/authRoute.js";
 import resetRouter from "./routes/resetPasswordRoute.js";
 import { sendEmail } from "./controllers/emailController.js";
 import productRouter from "./routes/productRouter.js";
+import cartRouter from './routes/cartRoute.js';
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/redirect", resetRouter);
 app.use("/api/v1/send-email", sendEmail);
 app.use("/api/v1/product", productRouter);
+app.use('/api/v1/cart', cartRouter);
 // Routes
 app.get("/", (req, res) => {
   res.send("hello world");
