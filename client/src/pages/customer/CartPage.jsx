@@ -1,175 +1,204 @@
 import React, { useEffect, useState } from "react";
-import { ChevronRight, Minus, Plus, Trash2 } from "lucide-react";
+import { X, Plus, Minus, Trash2, ChevronRight } from "lucide-react";
 import CustomFetch from "../../utils/CustomFetch";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet";
-import Navbar from "../../components/Navbar";
 
-const CartPage = () => {
+const CartPage = ({ isOpen, onClose }) => {
   const [cart, setCart] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [animate, setAnimate] = useState("slide-in");
 
-  // Load cart from backend
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      setAnimate("slide-in");
+      fetchCart();
+    } else {
+      document.body.style.overflow = "auto";
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    setAnimate("slide-out");
+    setTimeout(() => {
+      onClose();
+    }, 300);
+  };
+
+  // Fetch cart
   const fetchCart = async () => {
     try {
       const res = await CustomFetch.get("/cart");
-      setCart(res.data);
+      setCart(res.data); // FIXED
     } catch (error) {
-      console.log("Failed to load cart", error);
-    } finally {
-      setLoading(false);
+      console.log("Error loading cart", error);
     }
   };
 
   useEffect(() => {
-    fetchCart();
-  }, []);
+    if (isOpen) fetchCart();
+  }, [isOpen]);
 
-  // Update quantity
-  const updateQuantity = async (productId, newQty) => {
-    if (newQty < 1) return;
+  const updateQty = async (productId, qty) => {
+    if (qty < 1) return;
 
     try {
       const res = await CustomFetch.patch(`/cart/update-cart/${cart._id}`, {
         productId,
-        quantity: newQty,
+        quantity: qty,
       });
-      setCart(res.data.cart);
+      setCart(res.data.cart); // FIXED
     } catch (error) {
-      console.log("Update qty error", error);
+      console.log("Qty update failed");
     }
   };
 
-  // Remove item from cart
   const removeItem = async () => {
     try {
       const res = await CustomFetch.delete(`/cart/delete-cart/${cart._id}`);
-      setCart(res.data.cart);
+      setCart(res.data.cart); // FIXED
     } catch (error) {
-      console.log("Remove item error", error);
+      console.log("Remove failed");
     }
   };
 
-  if (loading) return <p className="text-center mt-20">Loading cart...</p>;
-
-  if (!cart || cart.items.length === 0)
-    return (
-      <div className="text-center mt-20 text-xl font-semibold text-gray-700">
-        🛒 Your cart is empty
-      </div>
-    );
+  if (!isOpen) return null;
 
   return (
-     <div style={{ fontFamily: 'Arial, sans-serif', backgroundColor: '#FDF8E7', color: '#8B4513', minHeight: '100vh' }}>
-          <Helmet>
-            <title>Carts | Best Quality Selection</title>
-          </Helmet>
-    
-          <Navbar />
-    
-          {/* Breadcrumb */}
-          <div className="container mx-auto px-4 py-4">
-            <div className="flex items-center gap-2 mt-24 text-amber-800">
-              <Link to="/" className="hover:text-amber-600">Home</Link>
-              <ChevronRight className="h-4 w-4" />
-              <span>Cart</span>
-            </div>
-          </div>
-    <div className="max-w-5xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6 text-amber-800">Your Cart</h1>
+    <div
+      className={`fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm 
+  ${animate === "slide-in" ? "fade-in" : "fade-out"}
+`}
+    >
+      {/* Slide Drawer */}
+      <div
+        className={`
+  fixed right-0 top-0 h-full+10 w-[400px] max-w-full 
+  bg-white shadow-2xl border-l border-gray-200 
+  rounded-l-xl flex flex-col
+  ${animate}
+`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b">
+          <h2 className="text-xl font-semibold text-gray-800">Cart</h2>
+          <button onClick={handleClose}>
+            <X size={24} className="text-gray-600 hover:text-black" />
+          </button>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Offer Ribbon */}
+        <div className="bg-green-100 text-green-700 px-4 py-2 text-sm font-medium">
+          🎉 You saved ₹126 on this order!
+        </div>
+
         {/* Cart Items */}
-        <div className="md:col-span-2 space-y-4">
-          {cart.items.map((item) => (
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+          {cart?.items?.map((item) => (
             <div
               key={item.product._id}
-              className="flex items-center justify-between bg-white rounded-xl shadow p-4 border border-gray-100"
+              className="flex items-center justify-between bg-gray-50 rounded-xl p-4 shadow-sm border"
             >
-              {/* Product Info */}
               <div className="flex items-center gap-4">
                 <img
-                  src={item.product.imageUrl[0].url}
-                  alt={item.product.name}
-                  className="w-20 h-20 rounded-lg object-cover"
+                  src={item.product.imageUrl[0]?.url}
+                  alt=""
+                  className="w-16 h-16 rounded-lg object-cover shadow-sm"
                 />
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-gray-900">
                     {item.product.name}
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    ₹{item.product.price} each
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    ₹{item.product.price} / item
                   </p>
                 </div>
               </div>
 
-              {/* Quantity Control */}
-              <div className="flex items-center gap-3">
+              {/* Qty Controls */}
+              <div className="flex items-center gap-2">
                 <button
-                  className="p-1.5 bg-gray-200 hover:bg-gray-300 rounded-full"
-                  onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
+                  className="bg-gray-200 p-1.5 rounded-full hover:bg-gray-300"
+                  onClick={() => updateQty(item.product._id, item.quantity - 1)}
                 >
-                  <Minus size={16} />
+                  <Minus size={14} />
                 </button>
 
-                <span className="min-w-[30px] text-center font-semibold">
+                <span className="text-sm font-semibold w-6 text-center">
                   {item.quantity}
                 </span>
 
                 <button
-                  className="p-1.5 bg-gray-200 hover:bg-gray-300 rounded-full"
-                  onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
+                  className="bg-gray-200 p-1.5 rounded-full hover:bg-gray-300"
+                  onClick={() => updateQty(item.product._id, item.quantity + 1)}
                 >
-                  <Plus size={16} />
+                  <Plus size={14} />
                 </button>
               </div>
 
-              {/* Price + Remove */}
-              <div className="text-right">
-                <p className="text-lg font-semibold text-amber-700">
+              {/* Price + Delete */}
+              <div className="flex flex-col items-end gap-1">
+                <p className="text-sm font-bold text-gray-800">
                   ₹{item.totalPrice}
                 </p>
 
                 <button
-                  className="text-red-500 hover:text-red-700 mt-1"
-                  onClick={() => removeItem()}
+                  onClick={() => removeItem(item.product._id)}
+                  className="text-red-500 hover:text-red-700"
                 >
                   <Trash2 size={18} />
                 </button>
               </div>
             </div>
           ))}
+
+          {/* Add More Items */}
+          <button className="w-full bg-gray-100 py-3 rounded-xl flex items-center justify-center gap-2 text-sm text-gray-700 font-medium border">
+            <Link to="/products"> Add More Items </Link>+
+          </button>
+
+          {/* Coupon Box */}
+          <div className="bg-gray-50 p-4 rounded-xl border shadow-sm">
+            <p className="text-gray-700 text-sm font-medium">
+              Apply Coupon for additional savings!
+            </p>
+            <button className="mt-3 w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700">
+              Apply Coupon
+            </button>
+          </div>
+
+          {/* Bill Summary */}
+          <div className="bg-white rounded-xl border shadow-md p-4">
+            <h3 className="text-lg font-semibold mb-3 text-gray-800">
+              Bill Summary
+            </h3>
+
+            <div className="flex justify-between text-sm text-gray-700 mb-1">
+              <span>Subtotal</span>
+              <span>₹{cart?.subTotal}</span>
+            </div>
+
+            <div className="flex justify-between text-sm text-gray-700 mb-1">
+              <span>Discount</span>
+              <span>₹{cart?.discount}</span>
+            </div>
+
+            <hr className="my-3" />
+
+            <div className="flex justify-between text-lg font-bold text-gray-900">
+              <span>Total</span>
+              <span>₹{cart?.grandTotal}</span>
+            </div>
+          </div>
         </div>
 
-        {/* Summary Box */}
-        <div className="bg-white p-6 shadow rounded-xl border border-gray-100 h-fit">
-          <h2 className="text-xl font-semibold mb-4 text-amber-800">
-            Order Summary
-          </h2>
-
-          <div className="flex justify-between mb-2">
-            <span className="text-gray-700">Subtotal</span>
-            <span className="font-semibold">₹{cart.subTotal}</span>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <span className="text-gray-700">Discount</span>
-            <span className="font-semibold">₹{cart.discount}</span>
-          </div>
-
-          <div className="border-t my-3"></div>
-
-          <div className="flex justify-between text-lg font-bold text-amber-900">
-            <span>Total</span>
-            <span>₹{cart.grandTotal}</span>
-          </div>
-
-          <button className="w-full mt-5 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg shadow">
+        {/* Bottom Checkout Button */}
+        <div className="p-4 border-t shadow-xl">
+          <button className="w-full bg-pink-600 text-white font-semibold py-3 text-lg rounded-xl hover:bg-pink-700 flex items-center justify-center gap-2">
             Proceed to Checkout
+            <ChevronRight size={20} />
           </button>
         </div>
       </div>
-    </div>
     </div>
   );
 };

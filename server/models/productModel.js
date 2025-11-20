@@ -47,7 +47,7 @@ const productSchema = new mongoose.Schema({
   status: { type: String, default: "in stock" },
   weight: { type: String },
   SKU: { type: String, unique: true },
-   isFeatured: { type: Boolean, default: false },
+   isFavourite: { type: Boolean, default: false },
     isAvailable: { type: Boolean, default: true },
 });
 

@@ -6,6 +6,7 @@ import {
   updateProduct,
   deleteProduct,
   getProductById,
+  toggleFavourite,
 } from "../controllers/productController.js";
 import multer from "multer";
 import { authenticateUser } from "../middlewares/authenticateMiddleware.js";
@@ -28,5 +29,6 @@ router.get("/:slug", getProductById);
 router.get("/category/:category", getProductsByCategory); // Get products by category
 router.patch("/:id", authenticateUser, upload.array("images", 4),updateProduct); // Update product by ID
 router.delete("/:id", authenticateUser, deleteProduct); // Delete product by ID
+router.patch("/:id/toggle-favourite", authenticateUser, toggleFavourite); // Toggle favourite status
 
 export default router;

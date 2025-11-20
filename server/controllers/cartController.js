@@ -91,6 +91,7 @@ export const updateCart = async (req, res) => {
   try {
     const userId = req.user.userId;
     const cartId = req.params.cartId;
+    console.log(cartId)
     const { productId, quantity } = req.body;
 
     if (!productId || quantity === undefined) {

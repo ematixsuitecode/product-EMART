@@ -5,7 +5,7 @@ import CustomFetch from "../utils/CustomFetch";
 import { useEffect } from "react";
 
 export default function ProductCard({ product }) {
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(product.isFavourite);
   const [user, setUser] = useState([]);
 
   const fetchCurrentUser = async () => {
@@ -16,6 +16,15 @@ export default function ProductCard({ product }) {
     }catch(error){
       console.log(error);
       alert("Error fetching user data");
+    } 
+  }
+  const handleFavourite = async(productId) => {
+    try {
+      setLiked((prev) => !prev);
+      const res = await CustomFetch.patch(`/product/${productId}/toggle-favourite`);
+      console.log(res.data);
+    } catch (error) {
+      console.log("Error toggling favourite", error);
     } 
   }
   useEffect(() =>{
@@ -57,7 +66,9 @@ export default function ProductCard({ product }) {
 
         {/* Like Button */}
         <button
-          onClick={() => setLiked(!liked)}
+          onClick={() => {setLiked(!liked),
+            handleFavourite(product._id)
+          }}
           className="
             absolute top-3 right-3 bg-white/90 backdrop-blur 
             p-2 rounded-full shadow-md 

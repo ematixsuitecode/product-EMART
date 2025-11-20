@@ -13,9 +13,11 @@ import Logo from "../assets/images/logo.jpg";
 import backgroundImage from "../assets/images/nutso3.png";
 import products from "../assets/images/products.png";
 import CustomFetch from "../utils/CustomFetch";
+import CartPage from "../pages/customer/CartPage";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openCart, setOpenCart] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -48,8 +50,7 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path;
 
   const navLinkClass = (path) =>
-    `text-black hover:bg-[#1E68D2] hover:text-white px-4 py-1 rounded transition-colors duration-200 ${
-      isActive(path) ? "bg-[#1E68D2] text-white" : ""
+    `text-black hover:bg-[#1E68D2] hover:text-white px-4 py-1 rounded transition-colors duration-200 ${isActive(path) ? "bg-[#1E68D2] text-white" : ""
     }`;
 
   const productCategories = [
@@ -63,7 +64,7 @@ export default function Navbar() {
     { title: "IMPORTED", href: "/products/imported" },
   ];
 
-  const fetchCart = async () =>{
+  const fetchCart = async () => {
     try {
       const res = await CustomFetch.get("/cart");
       setCartLength(res.data.items.length || 0);
@@ -78,9 +79,8 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed w-full z-50 transition-transform duration-300 ${
-        isNavbarVisible ? "translate-y-0" : "-translate-y-full"
-      }`}
+      className={`fixed w-full z-50 transition-transform duration-300 ${isNavbarVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
     >
       <div
         className="relative shadow-sm "
@@ -191,14 +191,19 @@ export default function Navbar() {
                 </Link>
               </button>
 
-              <button className="text-black p-2 rounded relative">
-                <Link to="/cart">
-                  <ShoppingCart className="h-6 w-6" />
-                  <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartLength}
-                  </span>
-                </Link>
+              <button
+                className="text-black p-2 rounded relative"
+                onClick={() => setOpenCart(true)}
+              >
+                <ShoppingCart className="h-6 w-6" />
+
+                <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {cartLength}
+                </span>
               </button>
+
+              <CartPage isOpen={openCart} onClose={() => setOpenCart(false)} />
+
 
               <button className="text-black p-2 rounded relative">
                 <Link to="/wishlist">
